@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Open email</title>
+<style>
+  body { margin: 0; font: 17px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f6f5f9; color: #1c1826; }
+  main { max-width: 520px; margin: 0 auto; padding: 48px 20px; display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-size: 22px; margin: 0; }
+  p { margin: 0; color: #615b72; overflow-wrap: anywhere; }
+  a.go { display: block; text-align: center; padding: 16px; border-radius: 10px; background: #5a2d82; color: #fff; text-decoration: none; font-weight: 600; font-size: 18px; }
+  @media (prefers-color-scheme: dark) { body { background: #15121c; color: #ece9f3; } p { color: #a59fb8; } a.go { background: #b592e0; color: #17121f; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Opening your email…</h1>
+  <p id="who"></p>
+  <a class="go" id="go" href="#">Open in Mail</a>
+  <p>If your mail app didn't open by itself, tap the button.</p>
+</main>
+<script>
+// The email details travel in the part of the link after "#", which browsers never send to a server.
+// This page stores nothing; it only hands the details to the phone's mail app.
+(function () {
+  var q = new URLSearchParams(location.hash.slice(1));
+  var to = q.get('to') || '', subject = q.get('subject') || '', body = q.get('body') || '';
+  var link = 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@') +
+    '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  document.getElementById('go').href = link;
+  if (to || subject) {
+    document.getElementById('who').textContent = (to ? 'To ' + to : '') + (subject ? (to ? ' · ' : '') + subject : '');
+    location.href = link;
+  } else {
+    document.getElementById('title').textContent = 'No email details in this link';
+  }
+})();
+</script>
+</body>
+</html>
